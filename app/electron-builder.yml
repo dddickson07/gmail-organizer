@@ -1,0 +1,60 @@
+appId: com.sync.app
+productName: Sync
+copyright: "Copyright © 2024 Sync"
+
+directories:
+  buildResources: resources
+  output: dist
+
+files:
+  - out/**/*
+  - "!**/*.{map,md}"
+
+asar: true
+
+mac:
+  category: public.app-category.productivity
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  icon: resources/icon.icns
+  entitlementsInherit: resources/entitlements.mac.plist
+  extendInfo:
+    NSCameraUsageDescription: This app does not use the camera.
+    NSMicrophoneUsageDescription: This app does not use the microphone.
+
+dmg:
+  artifactName: "${productName}-${version}-${arch}.${ext}"
+  sign: false
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: resources/icon.ico
+  publisherName: Sync
+
+nsis:
+  artifactName: "${productName}-Setup-${version}.${ext}"
+  shortcutName: "${productName}"
+  uninstallDisplayName: "${productName}"
+  createDesktopShortcut: always
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  icon: resources/icons
+  category: Office
+  maintainer: sync@example.com
+
+publish:
+  provider: generic
+  url: https://example.com/releases/

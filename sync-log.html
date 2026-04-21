@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sync Log</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #fafafa;
+      color: #202124;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #fff;
+      color: #202124;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: #f1f3f4;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      color: #b71c1c;
+      border-color: #ef9a9a;
+    }
+
+    .btn-danger:hover {
+      background: #ffebee;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 500;
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+
+    .stat-chip.append {
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .stat-chip.update {
+      background: #e3f2fd;
+      color: #0d47a1;
+    }
+
+    .stat-chip.skipped {
+      background: #fff8e1;
+      color: #e65100;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filter-row label {
+      font-size: 13px;
+      color: #5f6368;
+    }
+
+    select {
+      padding: 6px 10px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      font-size: 13px;
+      background: #fff;
+      color: #202124;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #1f71d8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    thead {
+      background: #f8f9fa;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #5f6368;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #dadce0;
+    }
+
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f3f4;
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8f9fa;
+    }
+
+    .action-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .action-badge.append {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .action-badge.update {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .action-badge.skipped {
+      background: #fff8e1;
+      color: #ef6c00;
+    }
+
+    .thread-id {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #5f6368;
+    }
+
+    .subject-cell {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .notes-cell {
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #5f6368;
+    }
+
+    .timestamp {
+      font-size: 12px;
+      color: #5f6368;
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: #5f6368;
+    }
+
+    .empty-state p {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state small {
+      font-size: 13px;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 40px;
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #202124;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-size: 13px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+      animation: slideIn 0.3s ease-out;
+      z-index: 1000;
+    }
+
+    .toast-success {
+      background: #1b5e20;
+    }
+
+    .toast-error {
+      background: #b71c1c;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sync Log</h1>
+      <div class="header-actions">
+        <button id="refresh-btn">Refresh</button>
+        <button id="clear-btn" class="btn-danger">Clear Log</button>
+      </div>
+    </header>
+
+    <div class="stats-row" id="stats-row">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="filter-row">
+      <label for="action-filter">Filter:</label>
+      <select id="action-filter">
+        <option value="all">All actions</option>
+        <option value="append">Appended</option>
+        <option value="update">Updated</option>
+        <option value="skipped">Skipped</option>
+      </select>
+    </div>
+
+    <div id="loading">Loading sync log...</div>
+
+    <table id="log-table" style="display: none;">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Subject</th>
+          <th>Action</th>
+          <th>Row</th>
+          <th>Thread ID</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="log-tbody">
+      </tbody>
+    </table>
+
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <p>No sync log entries yet.</p>
+      <small>Entries appear here after the agent syncs recruiting emails to your spreadsheet.</small>
+    </div>
+  </div>
+
+  <script src="sync-log.js"></script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Proposals — Sync</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f5f5;
+      color: #202124;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5f6368;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #dadce0;
+      border-top-color: #1f71d8;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #dadce0;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .empty-state-text {
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    .proposals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .proposal-card {
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .proposal-card.confirmed {
+      background: #f1f8e9;
+      border-color: #c5e1a5;
+    }
+
+    .proposal-card.declined {
+      opacity: 0.6;
+    }
+
+    .proposal-info {
+      flex: 1;
+    }
+
+    .proposal-subject {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #202124;
+    }
+
+    .proposal-thread-id {
+      font-size: 12px;
+      color: #9aa0a6;
+      margin-bottom: 12px;
+      font-family: monospace;
+    }
+
+    .proposal-meta {
+      display: grid;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .proposal-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .proposal-field-label {
+      color: #5f6368;
+      min-width: 60px;
+      font-weight: 500;
+    }
+
+    .proposal-field-value {
+      color: #202124;
+    }
+
+    .proposal-time {
+      font-weight: 500;
+      color: #1f71d8;
+    }
+
+    .proposal-attendees {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .attendee-badge {
+      background: #e8f0fe;
+      color: #1f71d8;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .proposal-reason {
+      background: #fafafa;
+      border-left: 3px solid #dadce0;
+      padding: 8px 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #5f6368;
+      font-style: italic;
+    }
+
+    .proposal-status {
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-confirmed {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-declined {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .proposal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 100px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-confirm {
+      background: #1f71d8;
+      color: #fff;
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+      background: #185abc;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-decline {
+      background: #f1f3f4;
+      color: #5f6368;
+    }
+
+    .btn-decline:hover:not(:disabled) {
+      background: #dadce0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #202124;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 4px;
+      font-size: 14px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+      animation: slideIn 0.3s ease-out;
+      z-index: 1000;
+    }
+
+    .toast.success {
+      background: #1b5e20;
+    }
+
+    .toast.error {
+      background: #b71c1c;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 32px;
+      margin-bottom: 16px;
+      color: #202124;
+    }
+
+    .error-message {
+      background: #ffebee;
+      border: 1px solid #ef5350;
+      color: #c62828;
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📅 Meeting Proposals</h1>
+      <p class="subtitle">Review and confirm meeting times detected from your emails</p>
+    </header>
+
+    <div id="error-container"></div>
+
+    <div id="loading" class="loading" style="display: none;">
+      <div class="spinner"></div>
+      Loading proposals...
+    </div>
+
+    <div id="empty" class="empty-state" style="display: none;">
+      <div class="empty-state-icon">📭</div>
+      <div class="empty-state-title">No pending proposals</div>
+      <div class="empty-state-text">When Sync detects meeting requests, proposals will appear here.</div>
+    </div>
+
+    <div id="pending-section" style="display: none;">
+      <h2 class="section-title">Pending</h2>
+      <div id="pending-list" class="proposals-list"></div>
+    </div>
+
+    <div id="confirmed-section" style="display: none;">
+      <h2 class="section-title">Confirmed</h2>
+      <div id="confirmed-list" class="proposals-list"></div>
+    </div>
+
+    <div id="declined-section" style="display: none;">
+      <h2 class="section-title">Declined</h2>
+      <div id="declined-list" class="proposals-list"></div>
+    </div>
+  </div>
+
+  <script src="proposals.js"></script>
+</body>
+</html>

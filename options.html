@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Workspace AI Agent — Options</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 42rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      label {
+        display: block;
+        margin-top: 1rem;
+        font-weight: 600;
+      }
+      input,
+      select {
+        width: 100%;
+        margin-top: 0.25rem;
+        padding: 0.5rem;
+        box-sizing: border-box;
+      }
+      button {
+        margin-top: 1.25rem;
+        padding: 0.5rem 1rem;
+      }
+      .hint {
+        font-size: 0.85rem;
+        color: #555;
+        margin-top: 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Workspace AI Agent</h1>
+    <p>
+      Set your LLM key here. Gmail/Sheets use Google sign-in from the extension (OAuth
+      client must be a <strong>Chrome Extension</strong> type in Google Cloud Console).
+    </p>
+
+    <label for="provider">LLM provider</label>
+    <select id="provider">
+      <option value="gemini">Gemini (Google AI Studio API key)</option>
+      <option value="openai_compatible">OpenAI-compatible (Groq, OpenAI, etc.)</option>
+    </select>
+
+    <label for="apiKey">API key</label>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="Paste API key" />
+    <p class="hint" id="keyHint">
+      Gemini: create a key in Google AI Studio. Groq/OpenAI: use their dashboard.
+    </p>
+
+    <label for="model">Model id</label>
+    <input id="model" type="text" placeholder="e.g. gemini-2.0-flash or llama-3.3-70b-versatile" />
+    <p class="hint">Must match the provider (see their docs).</p>
+
+    <label for="baseUrl">OpenAI-compatible base URL (optional)</label>
+    <input id="baseUrl" type="text" placeholder="https://api.groq.com/openai/v1" />
+    <p class="hint">Only used when provider is OpenAI-compatible. No trailing slash.</p>
+
+    <button type="button" id="save">Save</button>
+    <p id="status" role="status"></p>
+    <script type="module" src="/src/options/options.ts"></script>
+  </body>
+</html>
